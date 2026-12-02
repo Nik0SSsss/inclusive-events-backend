@@ -1,0 +1,3096 @@
+openapi: 3.0.3
+info:
+  title: Инклюзивные мероприятия
+  version: 1.0.0
+  description: API MVP. Сессионная cookie и заголовок X-CSRFToken для изменяющих запросов.
+paths:
+  /api/v1/auth/csrf/:
+    get:
+      operationId: auth_csrf_retrieve
+      tags:
+      - Аккаунт
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Csrf'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      tags:
+      - Аккаунт
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedIn'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Слишком много попыток. Учитывайте Retry-After.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      tags:
+      - Аккаунт
+      security:
+      - sessionCookie: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - Аккаунт
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/auth/password-reset/:
+    post:
+      operationId: auth_password_reset_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      tags:
+      - Аккаунт
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetInput'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Слишком много попыток. Учитывайте Retry-After.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/auth/password-reset/confirm/:
+    post:
+      operationId: auth_password_reset_confirm_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      tags:
+      - Аккаунт
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmResetInput'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Слишком много попыток. Учитывайте Retry-After.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/auth/signup/:
+    post:
+      operationId: auth_signup_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      tags:
+      - Аккаунт
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupInput'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Операция конфликтует с состоянием ресурса.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Слишком много попыток. Учитывайте Retry-After.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/conditions/:
+    get:
+      operationId: conditions_list
+      tags:
+      - Справочники
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Condition'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/events/:
+    get:
+      operationId: events_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Мероприятия
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventList'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/events/{event_id}/register/:
+    post:
+      operationId: events_register_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Участник
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationInput'
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Операция конфликтует с состоянием ресурса.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/events/{id}/:
+    get:
+      operationId: events_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Мероприятия
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/health/:
+    get:
+      operationId: health_retrieve
+      tags:
+      - Сервис
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/me/registrations/:
+    get:
+      operationId: me_registrations_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Участник
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRegistrationList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/me/registrations/{id}/:
+    get:
+      operationId: me_registrations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Участник
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/me/registrations/{id}/cancel/:
+    post:
+      operationId: me_registrations_cancel_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Участник
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/me/requests/:
+    get:
+      operationId: me_requests_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Участник
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSupportRequestList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/me/requests/{id}/:
+    get:
+      operationId: me_requests_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Участник
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportRequest'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+    patch:
+      operationId: me_requests_partial_update
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Участник
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentInput'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportRequest'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Операция конфликтует с состоянием ресурса.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/organizer/events/:
+    get:
+      operationId: organizer_events_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Организатор
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+    post:
+      operationId: organizer_events_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      tags:
+      - Организатор
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventInput'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/organizer/events/{event_id}/registrations/:
+    get:
+      operationId: organizer_events_registrations_list
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Организатор
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrganizerRegistrationList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/organizer/events/{event_id}/requests/:
+    get:
+      operationId: organizer_events_requests_list
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Организатор
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSupportRequestList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/organizer/events/{id}/:
+    get:
+      operationId: organizer_events_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Организатор
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+    patch:
+      operationId: organizer_events_partial_update
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Организатор
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEventInput'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Операция конфликтует с состоянием ресурса.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/organizer/registrations/{id}/:
+    get:
+      operationId: organizer_registrations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Организатор
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizerRegistration'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/organizer/registrations/{id}/cancel/:
+    post:
+      operationId: organizer_registrations_cancel_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Организатор
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizerRegistration'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/organizer/requests/{id}/:
+    get:
+      operationId: organizer_requests_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Организатор
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportRequest'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+    patch:
+      operationId: organizer_requests_partial_update
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Организатор
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDecisionInput'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportRequest'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Операция конфликтует с состоянием ресурса.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/organizer/requests/{request_id}/tasks/:
+    get:
+      operationId: organizer_requests_tasks_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: path
+        name: request_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Организатор
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrganizerTaskList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+    post:
+      operationId: organizer_requests_tasks_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      - in: path
+        name: request_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Организатор
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskInput'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizerTask'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Операция конфликтует с состоянием ресурса.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/organizer/tasks/{id}/:
+    get:
+      operationId: organizer_tasks_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Организатор
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizerTask'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/organizer/volunteers/:
+    get:
+      operationId: organizer_volunteers_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Организатор
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVolunteerSummaryList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/venue-manager/venues/:
+    get:
+      operationId: venue_manager_venues_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Представитель площадки
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVenueList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+    post:
+      operationId: venue_manager_venues_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      tags:
+      - Представитель площадки
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Venue'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/venue-manager/venues/{id}/:
+    patch:
+      operationId: venue_manager_venues_partial_update
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Представитель площадки
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVenue'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/venue-manager/venues/{id}/plan/:
+    put:
+      operationId: venue_manager_venues_plan_update
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Представитель площадки
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Plan'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/venues/:
+    get:
+      operationId: venues_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Площадки
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVenueList'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/venues/{id}/:
+    get:
+      operationId: venues_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Площадки
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/venues/{id}/plan/:
+    get:
+      operationId: venues_plan_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Маршруты
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/venues/{id}/route/:
+    post:
+      operationId: venues_route_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Маршруты
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RouteInput'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Route'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/volunteer/tasks/:
+    get:
+      operationId: volunteer_tasks_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Волонтёр
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTaskList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/volunteer/tasks/{id}/:
+    get:
+      operationId: volunteer_tasks_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Волонтёр
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+  /api/v1/volunteer/tasks/{id}/complete/:
+    post:
+      operationId: volunteer_tasks_complete_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Поле csrf_token из GET /api/v1/auth/csrf/. После входа токен
+          обновляется.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Волонтёр
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteTaskInput'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Некорректные данные.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Требуется сессия или неверные учётные данные.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Недостаточно прав или ошибка CSRF.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ресурс отсутствует или недоступен текущему пользователю.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Операция конфликтует с состоянием ресурса.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Хранилище временно недоступно.
+components:
+  schemas:
+    CompleteTaskInput:
+      type: object
+      properties:
+        result:
+          type: string
+          default: ''
+          maxLength: 1000
+    Condition:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 150
+      required:
+      - code
+      - id
+      - name
+    ConditionInput:
+      type: object
+      properties:
+        condition_id:
+          type: integer
+          minimum: 1
+        comment:
+          type: string
+          default: ''
+          maxLength: 1000
+      required:
+      - condition_id
+    ConfirmResetInput:
+      type: object
+      properties:
+        uid:
+          type: string
+          maxLength: 64
+        token:
+          type: string
+          maxLength: 128
+        new_password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+      required:
+      - new_password
+      - token
+      - uid
+    Csrf:
+      type: object
+      properties:
+        csrf_token:
+          type: string
+      required:
+      - csrf_token
+    DecisionInputStatusEnum:
+      enum:
+      - pending
+      - in_review
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `pending` - pending
+        * `in_review` - in_review
+        * `approved` - approved
+        * `rejected` - rejected
+    Edge:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        from_id:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        to_id:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        distance_m:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        step_free:
+          type: boolean
+        enabled:
+          type: boolean
+        bidirectional:
+          type: boolean
+      required:
+      - bidirectional
+      - distance_m
+      - enabled
+      - from_id
+      - id
+      - kind
+      - step_free
+      - to_id
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details: {}
+      required:
+      - code
+      - message
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 180
+        description:
+          type: string
+          maxLength: 5000
+        starts_at:
+          type: string
+          format: date-time
+        venue:
+          $ref: '#/components/schemas/VenueSummary'
+        capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        available_seats:
+          type: integer
+          minimum: 0
+        registration_open:
+          type: boolean
+        accepting_registrations:
+          type: boolean
+          readOnly: true
+      required:
+      - accepting_registrations
+      - available_seats
+      - capacity
+      - description
+      - id
+      - starts_at
+      - title
+      - venue
+    EventInput:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 180
+        description:
+          type: string
+          maxLength: 5000
+        starts_at:
+          type: string
+          format: date-time
+        venue_id:
+          type: integer
+        capacity:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        registration_open:
+          type: boolean
+      required:
+      - capacity
+      - description
+      - starts_at
+      - title
+      - venue_id
+    Floor:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        label:
+          type: string
+          maxLength: 100
+        width:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        height:
+          type: integer
+          maximum: 10000
+          minimum: 1
+      required:
+      - height
+      - id
+      - label
+      - width
+    Health:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/HealthStatusEnum'
+      required:
+      - status
+    HealthStatusEnum:
+      enum:
+      - ok
+      type: string
+      description: '* `ok` - ok'
+    KindEnum:
+      enum:
+      - passage
+      - ramp
+      - elevator
+      - stairs
+      type: string
+      description: |-
+        * `passage` - Проход
+        * `ramp` - Пандус
+        * `elevator` - Лифт
+        * `stairs` - Лестница
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+      required:
+      - email
+      - password
+    MapPoint:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        label:
+          type: string
+          maxLength: 100
+        floor_id:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        x:
+          type: number
+          format: double
+          maximum: 10000
+          minimum: 0
+        y:
+          type: number
+          format: double
+          maximum: 10000
+          minimum: 0
+      required:
+      - floor_id
+      - id
+      - label
+      - x
+      - y
+    OrganizerRegistration:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        event_id:
+          type: integer
+        event_title:
+          type: string
+        status:
+          $ref: '#/components/schemas/RegistrationStatus'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        cancelled_at:
+          type: string
+          format: date-time
+          nullable: true
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupportRequest'
+        participant:
+          $ref: '#/components/schemas/ParticipantSummary'
+      required:
+      - created_at
+      - event_id
+      - event_title
+      - id
+      - participant
+      - requests
+    OrganizerTask:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        event_id:
+          type: integer
+        event_title:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        venue:
+          $ref: '#/components/schemas/VenueSummary'
+        instructions:
+          type: string
+          maxLength: 1500
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        result:
+          type: string
+          maxLength: 1000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        request_id:
+          type: integer
+        volunteer:
+          $ref: '#/components/schemas/VolunteerSummary'
+      required:
+      - created_at
+      - event_id
+      - event_title
+      - id
+      - instructions
+      - request_id
+      - starts_at
+      - venue
+      - volunteer
+    PaginatedEventList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+    PaginatedOrganizerRegistrationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrganizerRegistration'
+    PaginatedOrganizerTaskList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrganizerTask'
+    PaginatedRegistrationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Registration'
+    PaginatedSupportRequestList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupportRequest'
+    PaginatedTaskList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+    PaginatedVenueList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Venue'
+    PaginatedVolunteerSummaryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/VolunteerSummary'
+    ParticipantSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        display_name:
+          type: string
+          maxLength: 100
+      required:
+      - display_name
+      - id
+    PatchedCommentInput:
+      type: object
+      properties:
+        comment:
+          type: string
+          maxLength: 1000
+    PatchedDecisionInput:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/DecisionInputStatusEnum'
+        explanation:
+          type: string
+          maxLength: 1000
+    PatchedEventInput:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 180
+        description:
+          type: string
+          maxLength: 5000
+        starts_at:
+          type: string
+          format: date-time
+        venue_id:
+          type: integer
+        capacity:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        registration_open:
+          type: boolean
+    PatchedVenue:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        address:
+          type: string
+          maxLength: 250
+        entrances:
+          type: string
+          maxLength: 2000
+        passages:
+          type: string
+          maxLength: 2000
+        elevators:
+          type: string
+          maxLength: 2000
+        stairs:
+          type: string
+          maxLength: 2000
+        restrooms:
+          type: string
+          maxLength: 2000
+        seating:
+          type: string
+          maxLength: 2000
+    Plan:
+      type: object
+      properties:
+        floors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Floor'
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/MapPoint'
+        edges:
+          type: array
+          items:
+            $ref: '#/components/schemas/Edge'
+      required:
+      - edges
+      - floors
+      - points
+    Registration:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        event_id:
+          type: integer
+        event_title:
+          type: string
+        status:
+          $ref: '#/components/schemas/RegistrationStatus'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        cancelled_at:
+          type: string
+          format: date-time
+          nullable: true
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupportRequest'
+      required:
+      - created_at
+      - event_id
+      - event_title
+      - id
+      - requests
+    RegistrationInput:
+      type: object
+      properties:
+        conditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConditionInput'
+    RegistrationStatus:
+      enum:
+      - confirmed
+      - cancelled
+      type: string
+      description: |-
+        * `confirmed` - Подтверждена
+        * `cancelled` - Отменена
+    RequestStatus:
+      enum:
+      - pending
+      - in_review
+      - approved
+      - rejected
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - Новая
+        * `in_review` - На рассмотрении
+        * `approved` - Согласована
+        * `rejected` - Отклонена
+        * `cancelled` - Отменена
+    ResetInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+      required:
+      - email
+    Role:
+      enum:
+      - participant
+      - organizer
+      - volunteer
+      - venue_rep
+      - admin
+      type: string
+      description: |-
+        * `participant` - Участник
+        * `organizer` - Организатор
+        * `volunteer` - Волонтёр
+        * `venue_rep` - Представитель площадки
+        * `admin` - Администратор
+    Route:
+      type: object
+      properties:
+        found:
+          type: boolean
+        distance_m:
+          type: integer
+          nullable: true
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/MapPoint'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/RouteStep'
+        description:
+          type: string
+      required:
+      - description
+      - distance_m
+      - found
+      - points
+      - steps
+    RouteInput:
+      type: object
+      properties:
+        from_id:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        to_id:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        step_free:
+          type: boolean
+          default: false
+      required:
+      - from_id
+      - to_id
+    RouteStep:
+      type: object
+      properties:
+        edge_id:
+          type: string
+        from_id:
+          type: string
+        to_id:
+          type: string
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        distance_m:
+          type: integer
+        instruction:
+          type: string
+      required:
+      - distance_m
+      - edge_id
+      - from_id
+      - instruction
+      - kind
+      - to_id
+    SignedIn:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        display_name:
+          type: string
+          maxLength: 100
+        role:
+          $ref: '#/components/schemas/Role'
+        csrf_token:
+          type: string
+      required:
+      - csrf_token
+      - display_name
+      - email
+      - id
+    SignupInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+        display_name:
+          type: string
+          maxLength: 100
+      required:
+      - display_name
+      - email
+      - password
+    SupportRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        event_id:
+          type: integer
+        registration_id:
+          type: integer
+        condition:
+          $ref: '#/components/schemas/Condition'
+        comment:
+          type: string
+          maxLength: 1000
+        status:
+          $ref: '#/components/schemas/RequestStatus'
+        explanation:
+          type: string
+          maxLength: 1000
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - condition
+      - event_id
+      - id
+      - registration_id
+      - updated_at
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        event_id:
+          type: integer
+        event_title:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        venue:
+          $ref: '#/components/schemas/VenueSummary'
+        instructions:
+          type: string
+          maxLength: 1500
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        result:
+          type: string
+          maxLength: 1000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - event_id
+      - event_title
+      - id
+      - instructions
+      - starts_at
+      - venue
+    TaskInput:
+      type: object
+      properties:
+        volunteer_id:
+          type: integer
+        instructions:
+          type: string
+          maxLength: 1500
+      required:
+      - instructions
+      - volunteer_id
+    TaskStatus:
+      enum:
+      - assigned
+      - completed
+      - cancelled
+      type: string
+      description: |-
+        * `assigned` - Назначена
+        * `completed` - Выполнена
+        * `cancelled` - Отменена
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        display_name:
+          type: string
+          maxLength: 100
+        role:
+          $ref: '#/components/schemas/Role'
+      required:
+      - display_name
+      - email
+      - id
+    Venue:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        address:
+          type: string
+          maxLength: 250
+        entrances:
+          type: string
+          maxLength: 2000
+        passages:
+          type: string
+          maxLength: 2000
+        elevators:
+          type: string
+          maxLength: 2000
+        stairs:
+          type: string
+          maxLength: 2000
+        restrooms:
+          type: string
+          maxLength: 2000
+        seating:
+          type: string
+          maxLength: 2000
+      required:
+      - address
+      - id
+      - name
+    VenueSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        address:
+          type: string
+          maxLength: 250
+      required:
+      - address
+      - id
+      - name
+    VolunteerSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        display_name:
+          type: string
+          maxLength: 100
+      required:
+      - display_name
+      - id
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: sessionid

@@ -1,0 +1,9 @@
+.venv
+.git
+.env*
+**/__pycache__
+*.sqlite3*
+staticfiles
+backups
+deploy/certs
+*.dump
